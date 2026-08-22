@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>QueueLess — Real-Time Smart Queue</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(34,211,238,.12), transparent 30rem),
+        radial-gradient(circle at 90% 0%, rgba(132,204,22,.10), transparent 30rem),
+        #05080d;
+    }
+
+    .glass {
+      background: rgba(12,18,28,.86);
+      border: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(15px);
+    }
+
+    .tab-active {
+      background: rgba(34,211,238,.10);
+      border-color: rgba(34,211,238,.45) !important;
+      color: #67e8f9;
+    }
+
+    .hidden-section {
+      display:none;
+    }
+
+    .fade {
+      animation: fade .25s ease;
+    }
+
+    @keyframes fade {
+      from {
+        opacity:0;
+        transform:translateY(8px);
+      }
+      to {
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body class="text-white min-h-screen">
+
+<header class="max-w-7xl mx-auto px-4 py-5">
+
+  <div class="flex flex-col sm:flex-row justify-between gap-4 items-center">
+
+    <div class="flex items-center gap-3">
+
+      <div class="w-12 h-12 rounded-2xl
+                  bg-cyan-400/10
+                  border border-cyan-300/30
+                  flex items-center justify-center
+                  text-cyan-300 text-2xl font-black">
+        Q
+      </div>
+
+      <div>
+        <h1 class="text-2xl font-black">
+          Queue<span class="text-cyan-300">Less</span>
+        </h1>
+
+        <p class="text-xs text-slate-400">
+          Real-Time Virtual Queue & Smart Appointment
+        </p>
+      </div>
+
+    </div>
+
+    <div class="flex items-center gap-2 text-sm">
+
+      <span id="connectionDot"
+            class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+
+      <span id="connectionText"
+            class="text-yellow-300">
+        Connecting...
+      </span>
+
+    </div>
+
+  </div>
+
+</header>
+
+
+<!-- MODE SWITCH -->
+
+<div class="max-w-7xl mx-auto px-4 mb-5">
+
+  <div class="glass rounded-2xl p-2 flex gap-2">
+
+    <button
+      id="customerModeBtn"
+      class="modeBtn flex-1 py-3 rounded-xl font-bold tab-active">
+      👤 Customer
+    </button>
+
+    <button
+      id="adminModeBtn"
+      class="modeBtn flex-1 py-3 rounded-xl font-bold">
+      ⚙️ Admin
+    </button>
+
+  </div>
+
+</div>
+
+
+<main class="max-w-7xl mx-auto px-4 pb-16">
+
+
+<!-- =========================================================
+     CUSTOMER MODE
+========================================================= -->
+
+<section id="customerMode" class="fade">
+
+  <div class="glass rounded-3xl p-6 mb-6">
+
+    <p class="text-cyan-300 text-sm font-bold">
+      SMART BOOKING
+    </p>
+
+    <h2 class="text-3xl sm:text-4xl font-black mt-1">
+      Book Your Place in the Queue
+    </h2>
+
+    <p class="text-slate-400 mt-2">
+      Book remotely, get a real token, and track your position live.
+    </p>
+
+  </div>
+
+
+  <!-- BOOKING -->
+
+  <div class="grid lg:grid-cols-3 gap-5">
+
+    <div class="glass rounded-3xl p-6 lg:col-span-2">
+
+      <h3 class="text-xl font-bold mb-5">
+        Customer Booking
+      </h3>
+
+      <form id="bookingForm" class="space-y-4">
+
+        <div class="grid sm:grid-cols-2 gap-4">
+
+          <div>
+
+            <label class="text-sm text-slate-400">
+              Full Name
+            </label>
+
+            <input
+              id="name"
+              required
+              class="w-full mt-2 px-4 py-3 rounded-xl
+                     bg-black/30 border border-white/10
+                     outline-none focus:border-cyan-400"
+              placeholder="Your name">
+
+          </div>
+
+
+          <div>
+
+            <label class="text-sm text-slate-400">
+              Phone Number
+            </label>
+
+            <input
+              id="phone"
+              required
+              class="w-full mt-2 px-4 py-3 rounded-xl
+                     bg-black/30 border border-white/10
+                     outline-none focus:border-cyan-400"
+              placeholder="+91 XXXXX XXXXX">
+
+          </div>
+
+        </div>
+
+
+        <div class="grid sm:grid-cols-2 gap-4">
+
+          <div>
+
+            <label class="text-sm text-slate-400">
+              Service
+            </label>
+
+            <select
+              id="service"
+              class="w-full mt-2 px-4 py-3 rounded-xl
+                     bg-[#0b111b] border border-white/10">
+
+              <option>General Consultation</option>
+              <option>Doctor Appointment</option>
+              <option>Haircut / Salon</option>
+              <option>Bank Service</option>
+              <option>Government Service</option>
+              <option>Customer Support</option>
+
+            </select>
+
+          </div>
+
+
+          <div>
+
+            <label class="text-sm text-slate-400">
+              Number of People
+            </label>
+
+            <input
+              id="people"
+              type="number"
+              min="1"
+              max="10"
+              value="1"
+              class="w-full mt-2 px-4 py-3 rounded-xl
+                     bg-black/30 border border-white/10">
+
+          </div>
+
+        </div>
+
+
+        <div class="grid sm:grid-cols-2 gap-4">
+
+          <div>
+
+            <label class="text-sm text-slate-400">
+              Appointment Date
+            </label>
+
+            <input
+              id="date"
+              type="date"
+              required
+              class="w-full mt-2 px-4 py-3 rounded-xl
+                     bg-black/30 border border-white/10">
+
+          </div>
+
+
+          <div>
+
+            <label class="text-sm text-slate-400">
+              Preferred Arrival Time
+            </label>
+
+            <input
+              id="time"
+              type="time"
+              required
+              class="w-full mt-2 px-4 py-3 rounded-xl
+                     bg-black/30 border border-white/10">
+
+          </div>
+
+        </div>
+
+
+        <textarea
+          id="note"
+          rows="3"
+          placeholder="Additional note (optional)"
+          class="w-full px-4 py-3 rounded-xl
+                 bg-black/30 border border-white/10"></textarea>
+
+
+        <button
+          id="bookButton"
+          class="w-full py-4 rounded-xl
+                 bg-cyan-400 text-black
+                 font-black text-lg
+                 hover:bg-cyan-300">
+
+          🚀 Confirm Booking & Get Token
+
+        </button>
+
+      </form>
+
+    </div>
+
+
+    <!-- INFO -->
+
+    <div class="glass rounded-3xl p-6">
+
+      <p class="text-slate-400 text-sm">
+        QueueLess
+      </p>
+
+      <h3 class="text-2xl font-black mt-1">
+        Don't Wait.
+        <span class="text-cyan-300">
+          Own Your Time.
+        </span>
+      </h3>
+
+      <div class="space-y-5 mt-7">
+
+        <div class="flex gap-3">
+          <span class="text-2xl">🎟️</span>
+          <div>
+            <b>Real Digital Token</b>
+            <p class="text-xs text-slate-500">
+              Stored in Firestore.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <span class="text-2xl">🔄</span>
+          <div>
+            <b>Real-Time Updates</b>
+            <p class="text-xs text-slate-500">
+              Queue changes appear instantly.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <span class="text-2xl">🧠</span>
+          <div>
+            <b>Smart Wait Estimate</b>
+            <p class="text-xs text-slate-500">
+              Based on people ahead.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <span class="text-2xl">📱</span>
+          <div>
+            <b>Multi-Device</b>
+            <p class="text-xs text-slate-500">
+              Customer and admin stay synchronized.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- CUSTOMER BOOKING -->
+
+  <div
+    id="customerResult"
+    class="hidden mt-6">
+
+    <div class="glass rounded-3xl p-6 border border-lime-300/30">
+
+      <div class="grid lg:grid-cols-2 gap-6">
+
+        <div>
+
+          <div class="text-lime-300 font-bold">
+            ✓ BOOKING CONFIRMED
+          </div>
+
+          <p class="text-sm text-slate-400 mt-4">
+            Permanent Booking ID
+          </p>
+
+          <div
+            id="bookingId"
+            class="font-mono text-sm text-cyan-300 mt-1 break-all">
+          </div>
+
+          <p class="text-sm text-slate-400 mt-5">
+            Your Digital Token
+          </p>
+
+          <div
+            id="customerToken"
+            class="text-7xl font-black text-cyan-300 mt-1">
+            A-001
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mt-6">
+
+            <div class="bg-white/5 rounded-xl p-4">
+              <p class="text-xs text-slate-500">
+                Queue Position
+              </p>
+              <b id="customerPosition">
+                -
+              </b>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-4">
+              <p class="text-xs text-slate-500">
+                Estimated Wait
+              </p>
+              <b>
+                <span id="customerWait">-</span>
+                min
+              </b>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-4">
+              <p class="text-xs text-slate-500">
+                Status
+              </p>
+              <b id="customerStatus"
+                 class="text-yellow-300">
+                Waiting
+              </b>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-4">
+              <p class="text-xs text-slate-500">
+                Service
+              </p>
+              <b id="customerService">
+                -
+              </b>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- FREE TIME -->
+
+        <div>
+
+          <div class="bg-cyan-400/5
+                      border border-cyan-300/20
+                      rounded-2xl p-5">
+
+            <h3 class="font-black text-cyan-300">
+              🧠 AI Free-Time Plan
+            </h3>
+
+            <p class="text-sm text-slate-400 mt-1">
+              Productive things to do while waiting.
+            </p>
+
+            <div
+              id="freeTime"
+              class="space-y-3 mt-5">
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- LIVE QUEUE -->
+
+  <div class="glass rounded-3xl p-6 mt-6">
+
+    <div class="flex justify-between items-center">
+
+      <div>
+        <p class="text-sm text-slate-500">
+          LIVE QUEUE
+        </p>
+
+        <h3 class="text-2xl font-black">
+          Current Status
+        </h3>
+      </div>
+
+      <span
+        id="liveBadge"
+        class="px-3 py-1 rounded-full
+               bg-yellow-400/10
+               text-yellow-300 text-xs">
+        Loading
+      </span>
+
+    </div>
+
+
+    <div class="grid sm:grid-cols-3 gap-4 mt-6">
+
+      <div class="bg-white/5 rounded-2xl p-5">
+
+        <p class="text-xs text-slate-500">
+          Now Serving
+        </p>
+
+        <p
+          id="nowServing"
+          class="text-4xl font-black text-cyan-300">
+          A-000
+        </p>
+
+      </div>
+
+
+      <div class="bg-white/5 rounded-2xl p-5">
+
+        <p class="text-xs text-slate-500">
+          Waiting
+        </p>
+
+        <p
+          id="waitingCount"
+          class="text-4xl font-black">
+          0
+        </p>
+
+      </div>
+
+
+      <div class="bg-white/5 rounded-2xl p-5">
+
+        <p class="text-xs text-slate-500">
+          Average Service
+        </p>
+
+        <p
+          id="averageTime"
+          class="text-4xl font-black">
+          10
+          <span class="text-base text-slate-500">
+            min
+          </span>
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     ADMIN MODE
+========================================================= -->
+
+<section
+  id="adminMode"
+  class="hidden-section fade">
+
+  <div class="glass rounded-3xl p-6 mb-6">
+
+    <p class="text-lime-300 text-sm font-bold">
+      BUSINESS ADMIN
+    </p>
+
+    <h2 class="text-3xl font-black">
+      Queue Management Dashboard
+    </h2>
+
+    <p class="text-slate-400 mt-2">
+      Manage real customer bookings from Firestore.
+    </p>
+
+  </div>
+
+
+  <!-- ADMIN STATS -->
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+    <div class="glass rounded-2xl p-5">
+      <p class="text-xs text-slate-500">
+        Now Serving
+      </p>
+
+      <p
+        id="adminServing"
+        class="text-3xl font-black text-cyan-300 mt-2">
+        A-000
+      </p>
+    </div>
+
+
+    <div class="glass rounded-2xl p-5">
+      <p class="text-xs text-slate-500">
+        Waiting
+      </p>
+
+      <p
+        id="adminWaiting"
+        class="text-3xl font-black mt-2">
+        0
+      </p>
+    </div>
+
+
+    <div class="glass rounded-2xl p-5">
+      <p class="text-xs text-slate-500">
+        Serving
+      </p>
+
+      <p
+        id="adminServingCount"
+        class="text-3xl font-black mt-2">
+        0
+      </p>
+    </div>
+
+
+    <div class="glass rounded-2xl p-5">
+      <p class="text-xs text-slate-500">
+        Completed
+      </p>
+
+      <p
+        id="adminCompleted"
+        class="text-3xl font-black mt-2">
+        0
+      </p>
+    </div>
+
+  </div>
+
+
+  <!-- ADMIN ACTIONS -->
+
+  <div class="glass rounded-3xl p-6 mt-5">
+
+    <div class="flex flex-col sm:flex-row
+                justify-between gap-4">
+
+      <div>
+
+        <h3 class="text-xl font-black">
+          Queue Controls
+        </h3>
+
+        <p class="text-sm text-slate-500 mt-1">
+          These changes are saved to Firestore.
+        </p>
+
+      </div>
+
+
+      <div class="flex gap-2">
+
+        <button
+          id="serveNextBtn"
+          class="px-5 py-3 rounded-xl
+                 bg-cyan-400 text-black
+                 font-black">
+
+          ▶ Serve Next
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- QUEUE TABLE -->
+
+  <div class="glass rounded-3xl p-6 mt-5">
+
+    <div class="flex justify-between items-center mb-5">
+
+      <h3 class="text-xl font-black">
+        Customer Queue
+      </h3>
+
+      <span
+        id="adminConnection"
+        class="text-xs text-slate-500">
+        Real-time
+      </span>
+
+    </div>
+
+
+    <div class="overflow-x-auto">
+
+      <table class="w-full text-sm">
+
+        <thead>
+
+          <tr class="text-left text-slate-500 border-b border-white/10">
+
+            <th class="pb-3 pr-4">
+              Token
+            </th>
+
+            <th class="pb-3 pr-4">
+              Customer
+            </th>
+
+            <th class="pb-3 pr-4">
+              Service
+            </th>
+
+            <th class="pb-3 pr-4">
+              Time
+            </th>
+
+            <th class="pb-3 pr-4">
+              Status
+            </th>
+
+            <th class="pb-3">
+              Action
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody
+          id="queueTable">
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     TIME PASS
+========================================================= -->
+
+<section class="mt-6">
+
+  <div class="glass rounded-3xl p-6">
+
+    <div class="flex justify-between items-center">
+
+      <div>
+
+        <p class="text-cyan-300 text-sm font-bold">
+          TIME-PASS LOUNGE
+        </p>
+
+        <h2 class="text-2xl font-black">
+          Make Your Waiting Time Useful
+        </h2>
+
+      </div>
+
+    </div>
+
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+
+      <a
+        target="_blank"
+        href="https://www.google.com/maps/search/?api=1&query=cafe+near+me"
+        class="bg-white/5 hover:bg-white/10
+               rounded-2xl p-5">
+
+        <div class="text-3xl">
+          ☕
+        </div>
+
+        <h3 class="font-bold mt-3">
+          Nearby Cafés
+        </h3>
+
+        <p class="text-xs text-slate-500 mt-1">
+          Open Google Maps
+        </p>
+
+      </a>
+
+
+      <a
+        target="_blank"
+        href="https://www.google.com/maps/search/?api=1&query=park+near+me"
+        class="bg-white/5 hover:bg-white/10
+               rounded-2xl p-5">
+
+        <div class="text-3xl">
+          🌳
+        </div>
+
+        <h3 class="font-bold mt-3">
+          Nearby Parks
+        </h3>
+
+        <p class="text-xs text-slate-500 mt-1">
+          Open Google Maps
+        </p>
+
+      </a>
+
+
+      <a
+        target="_blank"
+        href="https://www.gutenberg.org/"
+        class="bg-white/5 hover:bg-white/10
+               rounded-2xl p-5">
+
+        <div class="text-3xl">
+          📚
+        </div>
+
+        <h3 class="font-bold mt-3">
+          Free E-Books
+        </h3>
+
+        <p class="text-xs text-slate-500 mt-1">
+          Project Gutenberg
+        </p>
+
+      </a>
+
+
+      <a
+        target="_blank"
+        href="https://librivox.org/"
+        class="bg-white/5 hover:bg-white/10
+               rounded-2xl p-5">
+
+        <div class="text-3xl">
+          🎧
+        </div>
+
+        <h3 class="font-bold mt-3">
+          Audiobooks
+        </h3>
+
+        <p class="text-xs text-slate-500 mt-1">
+          LibriVox
+        </p>
+
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+</main>
+
+
+<footer class="text-center text-xs text-slate-600 py-8">
+  QueueLess • Real-Time Queue MVP
+</footer>
+
+
+
+<!-- =========================================================
+     FIREBASE + APPLICATION
+========================================================= -->
+
+<script type="module">
+
+/*
+=============================================================
+IMPORTANT
+=============================================================
+
+1. Create a Firebase project.
+2. Create a Web App.
+3. Enable Cloud Firestore.
+4. Copy your Firebase configuration below.
+5. Replace the placeholder values.
+
+=============================================================
+*/
+
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  onSnapshot,
+  query,
+  where,
+  orderBy,
+  limit,
+  serverTimestamp,
+  runTransaction
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+
+
+/* =========================================================
+   FIREBASE CONFIG
+========================================================= */
+
+const firebaseConfig = {
+
+  apiKey: "YOUR_API_KEY",
+
+  authDomain:
+    "YOUR_PROJECT.firebaseapp.com",
+
+  projectId:
+    "YOUR_PROJECT_ID",
+
+  storageBucket:
+    "YOUR_PROJECT.firebasestorage.app",
+
+  messagingSenderId:
+    "YOUR_MESSAGING_SENDER_ID",
+
+  appId:
+    "YOUR_APP_ID"
+
+};
+
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+const app =
+  initializeApp(firebaseConfig);
+
+const db =
+  getFirestore(app);
+
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const connectionDot =
+  document.getElementById(
+    "connectionDot"
+  );
+
+const connectionText =
+  document.getElementById(
+    "connectionText"
+  );
+
+const customerMode =
+  document.getElementById(
+    "customerMode"
+  );
+
+const adminMode =
+  document.getElementById(
+    "adminMode"
+  );
+
+const customerModeBtn =
+  document.getElementById(
+    "customerModeBtn"
+  );
+
+const adminModeBtn =
+  document.getElementById(
+    "adminModeBtn"
+  );
+
+
+
+/* =========================================================
+   APP STATE
+========================================================= */
+
+let allBookings = [];
+
+let queueConfig = {
+  currentNumber: 0,
+  prefix: "A",
+  averageServiceMinutes: 10
+};
+
+let customerBookingId =
+  localStorage.getItem(
+    "queueLessBookingId"
+  );
+
+
+
+/* =========================================================
+   CONNECTION TEST
+========================================================= */
+
+async function checkFirebase() {
+
+  try {
+
+    const ref =
+      doc(
+        db,
+        "settings",
+        "queue"
+      );
+
+    const snapshot =
+      await getDoc(ref);
+
+
+    if (!snapshot.exists()) {
+
+      await setDoc(ref, {
+
+        currentNumber: 0,
+
+        prefix: "A",
+
+        averageServiceMinutes: 10,
+
+        updatedAt:
+          serverTimestamp()
+
+      });
+
+    }
+
+
+    connectionDot.className =
+      "w-2.5 h-2.5 rounded-full bg-lime-300";
+
+    connectionText.textContent =
+      "Firebase Connected";
+
+    connectionText.className =
+      "text-lime-300";
+
+
+  } catch (error) {
+
+    console.error(error);
+
+    connectionDot.className =
+      "w-2.5 h-2.5 rounded-full bg-red-400";
+
+    connectionText.textContent =
+      "Firebase Error";
+
+    connectionText.className =
+      "text-red-300";
+
+  }
+
+}
+
+
+checkFirebase();
+
+
+
+/* =========================================================
+   REAL-TIME QUEUE SETTINGS
+========================================================= */
+
+onSnapshot(
+
+  doc(
+    db,
+    "settings",
+    "queue"
+  ),
+
+  snapshot => {
+
+    if (snapshot.exists()) {
+
+      queueConfig =
+        snapshot.data();
+
+      renderEverything();
+
+    }
+
+  },
+
+  error => {
+
+    console.error(
+      "Queue listener:",
+      error
+    );
+
+  }
+
+);
+
+
+
+/* =========================================================
+   REAL-TIME BOOKINGS
+========================================================= */
+
+const bookingsQuery =
+  query(
+
+    collection(
+      db,
+      "bookings"
+    ),
+
+    orderBy(
+      "createdAt",
+      "asc"
+    )
+
+  );
+
+
+onSnapshot(
+
+  bookingsQuery,
+
+  snapshot => {
+
+    allBookings =
+      snapshot.docs.map(
+        document => ({
+
+          id:
+            document.id,
+
+          ...document.data()
+
+        })
+      );
+
+
+    renderEverything();
+
+  },
+
+  error => {
+
+    console.error(
+      "Booking listener:",
+      error
+    );
+
+    document.getElementById(
+      "adminConnection"
+    ).textContent =
+      "Database listener error";
+
+  }
+
+);
+
+
+
+/* =========================================================
+   BOOKING CREATION
+========================================================= */
+
+document
+  .getElementById("bookingForm")
+  .addEventListener(
+    "submit",
+    async event => {
+
+      event.preventDefault();
+
+
+      const button =
+        document.getElementById(
+          "bookButton"
+        );
+
+
+      button.disabled =
+        true;
+
+      button.textContent =
+        "Creating Real Booking...";
+
+
+      try {
+
+        const name =
+          document.getElementById(
+            "name"
+          ).value.trim();
+
+
+        const phone =
+          document.getElementById(
+            "phone"
+          ).value.trim();
+
+
+        const service =
+          document.getElementById(
+            "service"
+          ).value;
+
+
+        const people =
+          Number(
+            document.getElementById(
+              "people"
+            ).value
+          );
+
+
+        const date =
+          document.getElementById(
+            "date"
+          ).value;
+
+
+        const time =
+          document.getElementById(
+            "time"
+          ).value;
+
+
+        const note =
+          document.getElementById(
+            "note"
+          ).value.trim();
+
+
+
+        if (!name || !phone) {
+
+          throw new Error(
+            "Please enter your name and phone number."
+          );
+
+        }
+
+
+        /*
+          ATOMIC TOKEN GENERATION
+
+          Transaction ensures that two customers
+          booking at almost the same time don't
+          intentionally receive the same counter.
+        */
+
+        const queueRef =
+          doc(
+            db,
+            "settings",
+            "queue"
+          );
+
+
+        let assignedNumber;
+
+
+        await runTransaction(
+          db,
+          async transaction => {
+
+            const queueSnapshot =
+              await transaction.get(
+                queueRef
+              );
+
+
+            const data =
+              queueSnapshot.exists()
+                ? queueSnapshot.data()
+                : {
+                    currentNumber: 0,
+                    prefix: "A",
+                    averageServiceMinutes: 10
+                  };
+
+
+            assignedNumber =
+              Number(
+                data.currentNumber || 0
+              ) + 1;
+
+
+            transaction.set(
+              queueRef,
+              {
+
+                ...data,
+
+                currentNumber:
+                  assignedNumber,
+
+                updatedAt:
+                  serverTimestamp()
+
+              },
+
+              {
+                merge:true
+              }
+
+            );
+
+          }
+        );
+
+
+        const token =
+          `${queueConfig.prefix || "A"}-${String(assignedNumber).padStart(3,"0")}`;
+
+
+        /*
+          Save booking
+        */
+
+        const bookingRef =
+          await addDoc(
+
+            collection(
+              db,
+              "bookings"
+            ),
+
+            {
+
+              name,
+
+              phone,
+
+              service,
+
+              people,
+
+              date,
+
+              time,
+
+              note,
+
+              token,
+
+              tokenNumber:
+                assignedNumber,
+
+              status:
+                "waiting",
+
+              createdAt:
+                serverTimestamp()
+
+            }
+
+          );
+
+
+        /*
+          Save booking ID locally
+        */
+
+        customerBookingId =
+          bookingRef.id;
+
+
+        localStorage.setItem(
+          "queueLessBookingId",
+          customerBookingId
+        );
+
+
+        /*
+          Show booking
+        */
+
+        document
+          .getElementById(
+            "customerResult"
+          )
+          .classList.remove(
+            "hidden"
+          );
+
+
+        document
+          .getElementById(
+            "bookingId"
+          )
+          .textContent =
+          bookingRef.id;
+
+
+        document
+          .getElementById(
+            "customerToken"
+          )
+          .textContent =
+          token;
+
+
+        document
+          .getElementById(
+            "customerService"
+          )
+          .textContent =
+          service;
+
+
+        generateFreeTime(
+          calculateWaitForToken(
+            assignedNumber
+          )
+        );
+
+
+        document
+          .getElementById(
+            "customerResult"
+          )
+          .scrollIntoView({
+            behavior:"smooth"
+          });
+
+
+        document
+          .getElementById(
+            "bookingForm"
+          )
+          .reset();
+
+
+        setDefaultDateTime();
+
+
+      } catch (error) {
+
+        console.error(error);
+
+        alert(
+          "Booking failed:\n\n" +
+          error.message +
+          "\n\nCheck your Firebase configuration and Firestore rules."
+        );
+
+      } finally {
+
+        button.disabled =
+          false;
+
+        button.textContent =
+          "🚀 Confirm Booking & Get Token";
+
+      }
+
+    }
+  );
+
+
+
+/* =========================================================
+   WAIT TIME CALCULATION
+========================================================= */
+
+function calculateWaitForToken(
+  tokenNumber
+) {
+
+  const activeBookings =
+    allBookings.filter(
+      booking =>
+        booking.status ===
+        "waiting"
+    );
+
+
+  const ahead =
+    activeBookings.filter(
+      booking =>
+        Number(
+          booking.tokenNumber
+        ) < Number(
+          tokenNumber
+        )
+    ).length;
+
+
+  return Math.max(
+    0,
+    ahead *
+      Number(
+        queueConfig.averageServiceMinutes ||
+        10
+      )
+  );
+
+}
+
+
+
+/* =========================================================
+   RENDER EVERYTHING
+========================================================= */
+
+function renderEverything() {
+
+  renderStats();
+
+  renderAdminTable();
+
+  renderCustomerBooking();
+
+}
+
+
+
+/* =========================================================
+   RENDER STATS
+========================================================= */
+
+function renderStats() {
+
+  const waiting =
+    allBookings.filter(
+      b =>
+        b.status === "waiting"
+    );
+
+
+  const serving =
+    allBookings.filter(
+      b =>
+        b.status === "serving"
+    );
+
+
+  const completed =
+    allBookings.filter(
+      b =>
+        b.status === "completed"
+    );
+
+
+  const latestServing =
+    serving
+      .sort(
+        (a,b) =>
+          Number(b.tokenNumber) -
+          Number(a.tokenNumber)
+      )[0];
+
+
+  const servingText =
+    latestServing
+      ? latestServing.token
+      : queueConfig.currentNumber
+        ? `${queueConfig.prefix}-${String(queueConfig.currentNumber).padStart(3,"0")}`
+        : "A-000";
+
+
+  document.getElementById(
+    "nowServing"
+  ).textContent =
+    servingText;
+
+
+  document.getElementById(
+    "waitingCount"
+  ).textContent =
+    waiting.length;
+
+
+  document.getElementById(
+    "adminServing"
+  ).textContent =
+    servingText;
+
+
+  document.getElementById(
+    "adminWaiting"
+  ).textContent =
+    waiting.length;
+
+
+  document.getElementById(
+    "adminServingCount"
+  ).textContent =
+    serving.length;
+
+
+  document.getElementById(
+    "adminCompleted"
+  ).textContent =
+    completed.length;
+
+
+  document.getElementById(
+    "averageTime"
+  ).innerHTML =
+    `${queueConfig.averageServiceMinutes || 10}
+     <span class="text-base text-slate-500">min</span>`;
+
+}
+
+
+
+/* =========================================================
+   ADMIN TABLE
+========================================================= */
+
+function renderAdminTable() {
+
+  const table =
+    document.getElementById(
+      "queueTable"
+    );
+
+
+  const sorted =
+    [...allBookings].sort(
+      (a,b) =>
+        Number(
+          a.tokenNumber || 0
+        ) -
+        Number(
+          b.tokenNumber || 0
+        )
+    );
+
+
+  if (!sorted.length) {
+
+    table.innerHTML = `
+
+      <tr>
+        <td
+          colspan="6"
+          class="text-center py-10 text-slate-500">
+
+          No bookings yet.
+
+        </td>
+      </tr>
+
+    `;
+
+    return;
+
+  }
+
+
+  table.innerHTML =
+    sorted.map(
+      booking => {
+
+        let statusClass =
+          "text-yellow-300";
+
+
+        if (
+          booking.status ===
+          "serving"
+        )
+          statusClass =
+            "text-cyan-300";
+
+
+        if (
+          booking.status ===
+          "completed"
+        )
+          statusClass =
+            "text-lime-300";
+
+
+        return `
+
+          <tr
+            class="border-b border-white/5">
+
+            <td class="py-4 pr-4 font-black
+                       text-cyan-300">
+
+              ${escapeHTML(
+                booking.token || "-"
+              )}
+
+            </td>
+
+
+            <td class="py-4 pr-4">
+
+              ${escapeHTML(
+                booking.name || "-"
+              )}
+
+              <div
+                class="text-xs text-slate-600">
+
+                ${escapeHTML(
+                  booking.phone || ""
+                )}
+
+              </div>
+
+            </td>
+
+
+            <td class="py-4 pr-4">
+
+              ${escapeHTML(
+                booking.service || "-"
+              )}
+
+            </td>
+
+
+            <td class="py-4 pr-4">
+
+              ${escapeHTML(
+                booking.time || "-"
+              )}
+
+            </td>
+
+
+            <td
+              class="py-4 pr-4 font-bold ${statusClass}">
+
+              ${escapeHTML(
+                booking.status || "-"
+              )}
+
+            </td>
+
+
+            <td class="py-4">
+
+              ${
+                booking.status === "waiting"
+
+                ?
+
+                `
+
+                <button
+                  onclick="window.startCustomer('${booking.id}')"
+                  class="px-3 py-2 rounded-lg
+                         bg-cyan-400 text-black
+                         font-bold text-xs">
+
+                  Serve
+
+                </button>
+
+                `
+
+                :
+
+                booking.status === "serving"
+
+                ?
+
+                `
+
+                <button
+                  onclick="window.completeCustomer('${booking.id}')"
+                  class="px-3 py-2 rounded-lg
+                         bg-lime-300 text-black
+                         font-bold text-xs">
+
+                  Complete
+
+                </button>
+
+                `
+
+                :
+
+                `<span class="text-slate-600">Done</span>`
+
+              }
+
+            </td>
+
+          </tr>
+
+        `;
+
+      }
+    ).join("");
+
+}
+
+
+
+/* =========================================================
+   ADMIN SERVE NEXT
+========================================================= */
+
+document
+  .getElementById(
+    "serveNextBtn"
+  )
+  .addEventListener(
+    "click",
+    async () => {
+
+      const waiting =
+        allBookings
+          .filter(
+            b =>
+              b.status ===
+              "waiting"
+          )
+          .sort(
+            (a,b) =>
+              Number(
+                a.tokenNumber
+              ) -
+              Number(
+                b.tokenNumber
+              )
+          );
+
+
+      if (!waiting.length) {
+
+        alert(
+          "There are no waiting customers."
+        );
+
+        return;
+
+      }
+
+
+      const next =
+        waiting[0];
+
+
+      try {
+
+        await updateDoc(
+
+          doc(
+            db,
+            "bookings",
+            next.id
+          ),
+
+          {
+
+            status:
+              "serving",
+
+            servingAt:
+              serverTimestamp()
+
+          }
+
+        );
+
+      } catch (error) {
+
+        console.error(error);
+
+        alert(
+          "Could not serve customer:\n" +
+          error.message
+        );
+
+      }
+
+    }
+  );
+
+
+
+/* =========================================================
+   START CUSTOMER
+========================================================= */
+
+window.startCustomer =
+  async function(id) {
+
+    try {
+
+      /*
+        Complete any currently serving
+        customer before starting another.
+      */
+
+      const currentServing =
+        allBookings.filter(
+          b =>
+            b.status ===
+            "serving"
+        );
+
+
+      for (
+        const booking
+        of currentServing
+      ) {
+
+        await updateDoc(
+
+          doc(
+            db,
+            "bookings",
+            booking.id
+          ),
+
+          {
+
+            status:
+              "completed",
+
+            completedAt:
+              serverTimestamp()
+
+          }
+
+        );
+
+      }
+
+
+      await updateDoc(
+
+        doc(
+          db,
+          "bookings",
+          id
+        ),
+
+        {
+
+          status:
+            "serving",
+
+          servingAt:
+            serverTimestamp()
+
+        }
+
+      );
+
+
+    } catch(error) {
+
+      console.error(error);
+
+      alert(
+        error.message
+      );
+
+    }
+
+  };
+
+
+
+/* =========================================================
+   COMPLETE CUSTOMER
+========================================================= */
+
+window.completeCustomer =
+  async function(id) {
+
+    try {
+
+      await updateDoc(
+
+        doc(
+          db,
+          "bookings",
+          id
+        ),
+
+        {
+
+          status:
+            "completed",
+
+          completedAt:
+            serverTimestamp()
+
+        }
+
+      );
+
+    } catch(error) {
+
+      console.error(error);
+
+      alert(
+        error.message
+      );
+
+    }
+
+  };
+
+
+
+/* =========================================================
+   CUSTOMER BOOKING LIVE STATUS
+========================================================= */
+
+function renderCustomerBooking() {
+
+  if (
+    !customerBookingId
+  )
+    return;
+
+
+  const booking =
+    allBookings.find(
+      b =>
+        b.id ===
+        customerBookingId
+    );
+
+
+  if (!booking)
+    return;
+
+
+  document
+    .getElementById(
+      "customerResult"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+
+  document
+    .getElementById(
+      "bookingId"
+    )
+    .textContent =
+    booking.id;
+
+
+  document
+    .getElementById(
+      "customerToken"
+    )
+    .textContent =
+    booking.token;
+
+
+  document
+    .getElementById(
+      "customerService"
+    )
+    .textContent =
+    booking.service;
+
+
+  let position =
+    0;
+
+
+  if (
+    booking.status ===
+    "waiting"
+  ) {
+
+    position =
+      allBookings.filter(
+        b =>
+          b.status ===
+          "waiting" &&
+          Number(
+            b.tokenNumber
+          ) <
+          Number(
+            booking.tokenNumber
+          )
+      ).length + 1;
+
+  }
+
+
+  const wait =
+    booking.status ===
+    "waiting"
+
+      ? calculateWaitForToken(
+          booking.tokenNumber
+        )
+
+      : 0;
+
+
+  document
+    .getElementById(
+      "customerPosition"
+    )
+    .textContent =
+    booking.status ===
+    "waiting"
+      ? "#" + position
+      : "-";
+
+
+  document
+    .getElementById(
+      "customerWait"
+    )
+    .textContent =
+    wait;
+
+
+  const statusElement =
+    document.getElementById(
+      "customerStatus"
+    );
+
+
+  statusElement.textContent =
+    booking.status;
+
+
+  if (
+    booking.status ===
+    "serving"
+  ) {
+
+    statusElement.className =
+      "text-cyan-300 font-bold";
+
+  }
+
+  else if (
+    booking.status ===
+    "completed"
+  ) {
+
+    statusElement.className =
+      "text-lime-300 font-bold";
+
+  }
+
+  else {
+
+    statusElement.className =
+      "text-yellow-300 font-bold";
+
+  }
+
+
+  generateFreeTime(
+    wait
+  );
+
+}
+
+
+
+/* =========================================================
+   FREE TIME PLANNER
+========================================================= */
+
+function generateFreeTime(
+  minutes
+) {
+
+  const container =
+    document.getElementById(
+      "freeTime"
+    );
+
+
+  let plan;
+
+
+  if (
+    minutes <= 15
+  ) {
+
+    plan = [
+
+      ["🎮","Play a quick game","5–10 min"],
+
+      ["🎧","Listen to a short podcast","5–15 min"],
+
+      ["☕","Grab a quick coffee","5–10 min"]
+
+    ];
+
+  }
+
+  else if (
+    minutes <= 40
+  ) {
+
+    plan = [
+
+      ["☕","Explore a nearby café","15–25 min"],
+
+      ["📚","Read a short ebook","10–20 min"],
+
+      ["🎮","Play QueueLess games","5–15 min"]
+
+    ];
+
+  }
+
+  else {
+
+    plan = [
+
+      ["🌳","Visit a nearby park","30–50 min"],
+
+      ["🍜","Have a relaxed meal","30–45 min"],
+
+      ["🎧","Listen to an audiobook","20–40 min"]
+
+    ];
+
+  }
+
+
+  container.innerHTML =
+    plan.map(
+      item => `
+
+        <div
+          class="flex gap-3 items-center
+                 p-3 rounded-xl
+                 bg-white/5">
+
+          <span class="text-2xl">
+            ${item[0]}
+          </span>
+
+          <div>
+
+            <p class="font-bold text-sm">
+              ${item[1]}
+            </p>
+
+            <p class="text-xs text-slate-500">
+              ${item[2]}
+            </p>
+
+          </div>
+
+        </div>
+
+      `
+    ).join("");
+
+}
+
+
+
+/* =========================================================
+   MODE SWITCH
+========================================================= */
+
+customerModeBtn
+  .addEventListener(
+    "click",
+    () => {
+
+      customerMode.classList.remove(
+        "hidden-section"
+      );
+
+      adminMode.classList.add(
+        "hidden-section"
+      );
+
+
+      customerModeBtn.classList.add(
+        "tab-active"
+      );
+
+      adminModeBtn.classList.remove(
+        "tab-active"
+      );
+
+    }
+  );
+
+
+adminModeBtn
+  .addEventListener(
+    "click",
+    () => {
+
+      adminMode.classList.remove(
+        "hidden-section"
+      );
+
+      customerMode.classList.add(
+        "hidden-section"
+      );
+
+
+      adminModeBtn.classList.add(
+        "tab-active"
+      );
+
+      customerModeBtn.classList.remove(
+        "tab-active"
+      );
+
+    }
+  );
+
+
+
+/* =========================================================
+   DEFAULT DATE / TIME
+========================================================= */
+
+function setDefaultDateTime() {
+
+  const now =
+    new Date();
+
+
+  const year =
+    now.getFullYear();
+
+
+  const month =
+    String(
+      now.getMonth()+1
+    ).padStart(
+      2,
+      "0"
+    );
+
+
+  const day =
+    String(
+      now.getDate()
+    ).padStart(
+      2,
+      "0"
+    );
+
+
+  document.getElementById(
+    "date"
+  ).value =
+    `${year}-${month}-${day}`;
+
+
+  document.getElementById(
+    "time"
+  ).value =
+    `${String(
+      now.getHours()
+    ).padStart(2,"0")}:${String(
+      now.getMinutes()
+    ).padStart(2,"0")}`;
+
+}
+
+
+setDefaultDateTime();
+
+
+
+/* =========================================================
+   HTML ESCAPE
+========================================================= */
+
+function escapeHTML(
+  value
+) {
+
+  return String(
+    value ?? ""
+  )
+  .replace(
+    /&/g,
+    "&amp;"
+  )
+  .replace(
+    /</g,
+    "&lt;"
+  )
+  .replace(
+    />/g,
+    "&gt;"
+  )
+  .replace(
+    /"/g,
+    "&quot;"
+  )
+  .replace(
+    /'/g,
+    "&#039;"
+  );
+
+}
+
+</script>
+
+</body>
+</html>
